@@ -1,8 +1,9 @@
 """The Nome-LLama-Manager integration.
 
-Creates Home Assistant sensors from the llama-manager Flask API:
-system status, per-GPU temperature / fan speed / memory utilisation,
-per-GPU VRAM, the currently running model and its latest prompt speed.
+Creates Home Assistant sensors and selects from the llama-manager Flask
+API: system status, per-GPU temperature / fan speed / memory utilisation,
+per-GPU VRAM, the currently running model and its latest prompt speed, and
+a Model dropdown with Start / Stop buttons acting on the selection.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from homeassistant.helpers import device_registry as dr
 from .api import LlamaManagerCoordinator
 from .const import CONF_API_KEY, CONF_BASE_URL, CONF_UPDATE_INTERVAL, DOMAIN, NAME
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["sensor", "select", "button"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -69,6 +69,30 @@ class LlamaManagerClient:
         except aiohttp.ClientError as err:
             raise UpdateFailed(f"Cannot reach llama-manager at {url}: {err}") from err
 
+    async def _post(self, path: str) -> dict:
+        """POST to an authenticated endpoint; {} on "not running"/"already running" (409)."""
+        url = f"{self.base_url}{path}"
+        try:
+            async with self._session.post(
+                url, headers=self._headers, timeout=REQUEST_TIMEOUT
+            ) as resp:
+                if resp.status == 401:
+                    raise LlamaAuthError("llama-manager rejected the API key")
+                if resp.status == 409:
+                    return {}
+                resp.raise_for_status()
+                return await resp.json()
+        except aiohttp.ClientError as err:
+            raise UpdateFailed(f"Cannot reach llama-manager at {url}: {err}") from err
+
+    async def run_model(self, model_id: str) -> bool:
+        data = await self._post(f"/api/models/{model_id}/run")
+        return bool(data.get("ok"))
+
+    async def stop_model(self, model_id: str) -> bool:
+        data = await self._post(f"/api/models/{model_id}/stop")
+        return bool(data.get("ok"))
+
     async def get_health(self) -> bool:
         """True when /health answers {"ok": true}."""
         data = await self._get("/health", authenticated=False)
@@ -113,6 +137,11 @@ class LlamaManagerCoordinator(DataUpdateCoordinator[LlamaData]):
         self._client = LlamaManagerClient(
             aiohttp_client.async_get_clientsession(hass), base_url, api_key
         )
+
+    @property
+    def client(self) -> LlamaManagerClient:
+        """The underlying API client (for write actions like run/stop)."""
+        return self._client
 
     async def _async_update_data(self) -> LlamaData:
         previous = self.data

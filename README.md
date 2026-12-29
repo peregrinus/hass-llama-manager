@@ -1,8 +1,9 @@
 # Nome-LLama-Manager
 
 A Home Assistant **custom integration** (HACS, lives in `custom_components/`) that
-creates sensors from the [llama-manager](../llama-manager) Flask API, so you can put
-a stats card on your dashboard. Sensors update once a minute by default.
+creates sensors and switches from the [llama-manager](../llama-manager) Flask API,
+so you can put a stats card on your dashboard — and start/stop models without
+opening llama-manager. Sensors update once a minute by default.
 
 ## Sensors created
 
@@ -20,6 +21,21 @@ a stats card on your dashboard. Sensors update once a minute by default.
 
 GPU and VRAM sensors are created dynamically — one per device that
 llama-manager reports, so they appear/disappear automatically.
+
+## Model start / stop
+
+A select-plus-buttons pair — no per-model entities, nothing to maintain:
+
+| Entity | Role |
+| --- | --- |
+| **Model** (select) | Lists every model; picking one only *selects* it (HA persists the choice) |
+| **Start Model** (button) | Runs the selected model (`POST /api/models/<id>/run`) |
+| **Stop Model** (button) | Stops the selected model (`POST /api/models/<id>/stop`) |
+
+The dropdown follows every poll: models added or deleted in the llama-manager
+UI appear/disappear on their own. If the selected model is deleted, the select
+falls back to the first option. The buttons are `unavailable` while
+llama-manager is unreachable or no models exist.
 
 ## Configuration
 

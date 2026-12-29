@@ -2,7 +2,8 @@
 
 Home Assistant custom integration (HACS), domain `nome_llama_manager`. It polls the
 `llama-manager` Flask API (sibling project at `../llama-manager`, runs on an Ubuntu
-server, port 6522, API key sent as `X-API-Key`) and exposes the results as sensors.
+server, port 6522, API key sent as `X-API-Key`) and exposes the results as sensors
+plus a Model select with Start/Stop buttons.
 
 ## Build / test / lint
 
@@ -33,6 +34,15 @@ step. The integration is deployed as-is to HA via HACS (or by copying
   exception — that raises `UpdateFailed` and fails setup/config validation.
 - The API key is optional in the client (header only sent when set; `/health` is
   public) but **required** in the config flow.
+- Model control is split across two platforms: `select.py` has one **Model** select
+  (`model_select`) that only holds the user's choice (no API call on pick; falls
+  back to the first option if the selection vanishes), and `button.py` has
+  **Start Model** / **Stop Model** buttons that resolve the select's current state
+  via the entity registry and call `run_model()`/`stop_model()`
+  (POST `/api/models/<id>/run|stop`, HTTP 409 treated as a no-op), then refresh.
+  The shared `option_map()` helper (in `select.py`) builds unique display names
+  (duplicate model names get the id appended) — both platforms must resolve
+  option strings to model ids the same way.
 
 ## Conventions
 
